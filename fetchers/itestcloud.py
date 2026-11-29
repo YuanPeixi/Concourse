@@ -26,6 +26,7 @@ from __future__ import annotations
 import logging
 import re
 from datetime import UTC, datetime
+from time import time_ns
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
@@ -284,7 +285,7 @@ async def _open_login_or_exam(context: BrowserContext, page: Page) -> Page:
     await sign_in.click(force=True)
 
     know_clicked = False
-    for _ in range(60):
+    for attempt in range(60):
         for p in reversed(context.pages):
             if EXAM_URL_PATTERN.match(p.url) or SSO_URL.match(p.url):
                 return p
@@ -293,6 +294,16 @@ async def _open_login_or_exam(context: BrowserContext, page: Page) -> Page:
         if not know_clicked and await know.count():
             await know.click(force=True)
             know_clicked = True
+        if attempt == 9:
+            # Home scripts load dynamically; the first click may precede event binding.
+            # Follow the official sign_url() entry so the server builds the SSO service.
+            # Same-tab navigation also avoids depending on window.open().
+            _LOG.info("iTEST home login did not navigate; using the official login entry")
+            await page.goto(
+                f"{BASE}/utest/itest?x={time_ns() // 1_000_000}",
+                wait_until="domcontentloaded",
+                timeout=60000,
+            )
         await page.wait_for_timeout(500)
     raise RuntimeError(
         "iTEST 未跳转到 SSO 或 exam，当前页面：" + ", ".join(p.url for p in context.pages)
