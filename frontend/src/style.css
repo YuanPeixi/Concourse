@@ -12,6 +12,8 @@
   --warn: #835B00;
   --warn-bg: #FFF4E5;
   --done: #BBBBBB;
+  --overdue: #9E1B32;
+  --overdue-bg: #FDECEE;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.07), 0 0 1px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10), 0 0 1px rgba(0, 0, 0, 0.06);
   --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;

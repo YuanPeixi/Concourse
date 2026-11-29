@@ -44,6 +44,9 @@ export const useEventsStore = defineStore('events', () => {
   const normalEvents = computed(() =>
     filteredEvents.value.filter(e => urgencyOf(e) === 'normal')
   )
+  const overdueEvents = computed(() =>
+    filteredEvents.value.filter(e => urgencyOf(e) === 'overdue')
+  )
   const doneEvents = computed(() =>
     filteredEvents.value.filter(e => urgencyOf(e) === 'done')
   )
@@ -141,7 +144,7 @@ export const useEventsStore = defineStore('events', () => {
   return {
     events, staged, trash, loading, error,
     activePlatform, platforms, hideDone, confirmDelete,
-    filteredEvents, urgentEvents, warnEvents, normalEvents, doneEvents,
+    filteredEvents, overdueEvents, urgentEvents, warnEvents, normalEvents, doneEvents,
     urgencyOf, now,
     fetchEvents, acceptStaged, dismissStaged,
     deleteEvent, markDone, restoreEvent, permanentDelete, fetchTrash,

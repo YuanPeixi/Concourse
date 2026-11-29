@@ -147,6 +147,7 @@ function fmtFull(iso: string | null): string {
       </span>
       <span class="legend-item"><span class="legend-badge urgent-dot"></span>48h 内截止</span>
       <span class="legend-item"><span class="legend-badge warn-dot"></span>7天内截止</span>
+      <span class="legend-item"><span class="legend-badge overdue-dot"></span>已延期</span>
     </div>
 
     <!-- scrollable timeline -->
@@ -205,6 +206,7 @@ function fmtFull(iso: string | null): string {
                   <!-- urgency dot badge -->
                   <span v-if="urgency(e) === 'urgent'" class="badge-dot urgent-badge"></span>
                   <span v-else-if="urgency(e) === 'warn'" class="badge-dot warn-badge"></span>
+                  <span v-else-if="urgency(e) === 'overdue'" class="badge-dot overdue-badge"></span>
                   <span class="node-title">{{ e.title }}</span>
                   <span class="node-cd">{{ countdown(e) }}</span>
                 </button>
@@ -255,6 +257,7 @@ function fmtFull(iso: string | null): string {
 .legend-badge { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .urgent-dot { background: #C50F1F; }
 .warn-dot   { background: #F59E0B; }
+.overdue-dot { background: var(--overdue); }
 
 /* ── Scroll container ── */
 .tl-scroll-wrap {
@@ -389,6 +392,7 @@ function fmtFull(iso: string | null): string {
 }
 .urgent-badge { background: #C50F1F; }
 .warn-badge   { background: #F59E0B; }
+.overdue-badge { background: var(--overdue); }
 
 .node-title { font-size: 10px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 164px; }
 .node-cd    { font-size: 9px; font-family: var(--mono); color: var(--muted); margin-top: 1px; }
@@ -411,6 +415,7 @@ function fmtFull(iso: string | null): string {
 .detail-v { font-family: var(--mono); }
 .cd-urgent { color: #C50F1F; font-weight: 600; }
 .cd-warn   { color: #835B00; }
+.cd-overdue { color: var(--overdue); font-weight: 600; }
 .detail-desc { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 10px; }
 
 .slide-enter-active, .slide-leave-active { transition: opacity .2s, transform .2s; }

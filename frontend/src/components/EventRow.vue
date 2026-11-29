@@ -6,7 +6,7 @@ import { isRunning, isTimed, parseMs } from '../eventTime'
 
 const props = defineProps<{
   event: ScheduleEvent
-  urgency: 'urgent' | 'warn' | 'normal' | 'done'
+  urgency: 'overdue' | 'urgent' | 'warn' | 'normal' | 'done'
 }>()
 
 const store = useEventsStore()
@@ -90,6 +90,7 @@ async function del() {
 /* urgency left strip */
 .row-urgent { border-left: 3px solid var(--urgent); padding-left: 13px; }
 .row-warn   { border-left: 3px solid #F59E0B;      padding-left: 13px; }
+.row-overdue { border-left: 3px solid var(--overdue); padding-left: 13px; background: var(--overdue-bg); }
 
 .col-course { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 .col-title    { font-size: 13px; }
@@ -100,6 +101,8 @@ async function del() {
 .row-urgent .col-deadline { color: var(--urgent); font-weight: 600; }
 .row-urgent .col-title    { font-weight: 500; }
 .row-warn   .col-deadline { color: var(--warn); }
+.row-overdue .col-title    { font-weight: 500; }
+.row-overdue .col-deadline { color: var(--overdue); font-weight: 600; }
 .row-done   .col-title    { color: var(--done); text-decoration: line-through; }
 .row-done   .col-deadline { color: var(--done); }
 

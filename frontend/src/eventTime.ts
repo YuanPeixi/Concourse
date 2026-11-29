@@ -1,6 +1,6 @@
 import type { ScheduleEvent } from './types'
 
-export type Urgency = 'urgent' | 'warn' | 'normal' | 'done'
+export type Urgency = 'overdue' | 'urgent' | 'warn' | 'normal' | 'done'
 
 // raw_payload.kind values whose start time is what matters (contests, exams).
 // Everything else (homework, trainings, manual) is a deadline: end_at.
@@ -39,7 +39,8 @@ export function urgencyOf(e: ScheduleEvent, nowMs: number): Urgency {
   const key = keyMs(e)
   if (isNaN(key)) return 'normal'
   const ms = key - nowMs
-  if (ms < 0) return 'done'
+  // Deadline passed but not finished: keep it loud in its own 延期 section, never grey
+  if (ms < 0) return 'overdue'
   if (ms <= 48 * 3600 * 1000) return 'urgent'
   if (ms <= 7 * 24 * 3600 * 1000) return 'warn'
   return 'normal'

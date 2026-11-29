@@ -16,13 +16,15 @@ onUnmounted(() => { store.stopPoll(); store.stopTick() })
 const platformGroups = computed(() => {
   const map = new Map<string, typeof store.filteredEvents>()
   for (const e of store.filteredEvents) {
+    // overdue items live in their own 延期 card, not in the platform cards
+    if (store.urgencyOf(e) === 'overdue') continue
     if (!map.has(e.platform)) map.set(e.platform, [])
     map.get(e.platform)!.push(e)
   }
 
   // Sort within each platform: urgent → warn → normal → done, then by key time
   // (start for contests/exams, deadline otherwise; missing times last)
-  const urgencyOrder = { urgent: 0, warn: 1, normal: 2, done: 3 }
+  const urgencyOrder = { overdue: -1, urgent: 0, warn: 1, normal: 2, done: 3 }
   const byKey = (a: ScheduleEvent, b: ScheduleEvent) => {
     const ka = keyMs(a), kb = keyMs(b)
     if (isNaN(ka)) return isNaN(kb) ? 0 : 1
@@ -48,6 +50,11 @@ const platformGroups = computed(() => {
     })
     .map(([platform, events]) => ({ platform, events }))
 })
+
+// 延期区域：已过截止时间且未完成，按截止时间从早到晚（拖得最久的在最上面）
+const overdueSorted = computed(() =>
+  [...store.overdueEvents].sort((a, b) => keyMs(a) - keyMs(b))
+)
 
 const addText = ref('')
 const adding = ref(false)
@@ -96,6 +103,10 @@ async function addEvent() {
 
     <!-- stat tiles -->
     <div class="stat-row">
+      <div class="stat-tile overdue">
+        <div class="stat-num">{{ store.overdueEvents.length }}</div>
+        <div class="stat-label">已延期</div>
+      </div>
       <div class="stat-tile hot">
         <div class="stat-num">{{ store.urgentEvents.length }}</div>
         <div class="stat-label">48 小时内截止</div>
@@ -120,6 +131,20 @@ async function addEvent() {
 
     <!-- staged -->
     <StagedPanel />
+
+    <!-- overdue: past deadline and not finished — its own section, never greyed out -->
+    <div v-if="overdueSorted.length" class="overdue-card">
+      <div class="card-header">
+        <span class="card-title overdue-title">延期</span>
+        <span class="card-count overdue-count">{{ overdueSorted.length }}</span>
+      </div>
+      <EventRow
+        v-for="e in overdueSorted"
+        :key="'od-' + e.id"
+        :event="e"
+        urgency="overdue"
+      />
+    </div>
 
     <!-- urgent/warn spotlight — only shown in "全部" view -->
     <div v-if="store.activePlatform === 'all' && (store.urgentEvents.length || store.warnEvents.length)" class="spotlight-card">
@@ -214,6 +239,21 @@ async function addEvent() {
   position: relative;
 }
 .spotlight-title { color: #835B00 !important; }
+
+.stat-tile.overdue { border-color: #E3A3AC; background: var(--overdue-bg); }
+.stat-tile.overdue .stat-num { color: var(--overdue); }
+
+.overdue-card {
+  background: var(--overdue-bg);
+  border: 1.5px solid var(--overdue);
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px rgba(158,27,50,.08);
+  margin-bottom: 16px;
+  overflow: hidden;
+  position: relative;
+}
+.overdue-title { color: var(--overdue) !important; }
+.card-count.overdue-count { background: var(--overdue); border-color: var(--overdue); color: #fff; }
 
 .card {
   background: var(--surface);
